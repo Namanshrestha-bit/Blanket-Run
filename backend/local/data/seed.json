@@ -1,0 +1,91 @@
+{
+  "collection_points": [
+    {
+      "point_id": "CP_01",
+      "region_id": "AMETHI",
+      "organization_id": "ORG_AMETHI_RELIEF",
+      "name": "RGIPT Main Gate Collection Centre",
+      "location": { "address": "Jais, Amethi, Uttar Pradesh" },
+      "assigned_emails": ["hub@rgipt-supplies.org"],
+      "inventory": { "blankets": 120, "jackets": 65, "caps": 40, "socks": 30, "gloves": 25, "reserved": { "blankets": 0, "jackets": 0, "caps": 0, "socks": 0, "gloves": 0 }, "damaged": { "blankets": 0, "jackets": 0, "caps": 0, "socks": 0, "gloves": 0 }, "in_transit": { "blankets": 0, "jackets": 0, "caps": 0, "socks": 0, "gloves": 0 } },
+      "updated_at": "2026-12-20T10:00:00.000Z"
+    },
+    {
+      "point_id": "CP_02",
+      "region_id": "AMETHI",
+      "organization_id": "ORG_AMETHI_RELIEF",
+      "name": "Jais Community Collection Point",
+      "location": { "address": "Jais Market, Amethi, Uttar Pradesh" },
+      "assigned_emails": [],
+      "inventory": { "blankets": 75, "jackets": 30, "caps": 25, "socks": 10, "gloves": 10, "reserved": { "blankets": 0, "jackets": 0, "caps": 0, "socks": 0, "gloves": 0 }, "damaged": { "blankets": 0, "jackets": 0, "caps": 0, "socks": 0, "gloves": 0 }, "in_transit": { "blankets": 0, "jackets": 0, "caps": 0, "socks": 0, "gloves": 0 } },
+      "updated_at": "2026-12-20T10:00:00.000Z"
+    },
+    {
+      "point_id": "CP_03",
+      "region_id": "AMETHI",
+      "organization_id": "ORG_AMETHI_RELIEF",
+      "name": "Amethi Relief Warehouse",
+      "location": { "address": "Amethi, Uttar Pradesh" },
+      "assigned_emails": [],
+      "inventory": { "blankets": 45, "jackets": 20, "caps": 15, "socks": 8, "gloves": 8, "reserved": { "blankets": 0, "jackets": 0, "caps": 0, "socks": 0, "gloves": 0 }, "damaged": { "blankets": 0, "jackets": 0, "caps": 0, "socks": 0, "gloves": 0 }, "in_transit": { "blankets": 0, "jackets": 0, "caps": 0, "socks": 0, "gloves": 0 } },
+      "updated_at": "2026-12-20T10:00:00.000Z"
+    }
+  ],
+  "shelters": [
+    {
+      "shelter_id": "SH_01",
+      "region_id": "AMETHI",
+      "organization_id": "ORG_AMETHI_RELIEF",
+      "owner_emails": ["ngo@jaisrelief.org"],
+      "name": "Jais Night Shelter",
+      "location": { "address": "Jais, Amethi, Uttar Pradesh" },
+      "urgency": "HIGH",
+      "needs": { "blankets": 80, "jackets": 35 },
+      "reported_needs": { "blankets": 80, "jackets": 35 },
+      "approved_needs": { "blankets": 80, "jackets": 35 },
+      "remaining_needs": { "blankets": 80, "jackets": 35 },
+      "delivered_quantity": { "blankets": 0, "jackets": 0 },
+      "updated_at": "2026-12-20T10:00:00.000Z"
+    },
+    {
+      "shelter_id": "SH_02",
+      "region_id": "AMETHI",
+      "organization_id": "ORG_AMETHI_RELIEF",
+      "owner_emails": [],
+      "name": "Amethi Community Shelter",
+      "location": { "address": "Amethi, Uttar Pradesh" },
+      "urgency": "MEDIUM",
+      "needs": { "blankets": 55, "jackets": 25 },
+      "reported_needs": { "blankets": 55, "jackets": 25 },
+      "approved_needs": { "blankets": 55, "jackets": 25 },
+      "remaining_needs": { "blankets": 55, "jackets": 25 },
+      "delivered_quantity": { "blankets": 0, "jackets": 0 },
+      "updated_at": "2026-12-20T10:00:00.000Z"
+    },
+    {
+      "shelter_id": "SH_03",
+      "region_id": "AMETHI",
+      "organization_id": "ORG_AMETHI_RELIEF",
+      "owner_emails": [],
+      "name": "Gauriganj Relief Centre",
+      "location": { "address": "Gauriganj, Amethi, Uttar Pradesh" },
+      "urgency": "LOW",
+      "needs": { "blankets": 35, "jackets": 15 },
+      "reported_needs": { "blankets": 35, "jackets": 15 },
+      "approved_needs": { "blankets": 35, "jackets": 15 },
+      "remaining_needs": { "blankets": 35, "jackets": 15 },
+      "delivered_quantity": { "blankets": 0, "jackets": 0 },
+      "updated_at": "2026-12-20T10:00:00.000Z"
+    }
+  ],
+  "deliveries": [],
+  "volunteers": [
+    { "volunteer_id": "VOL_01", "name": "Navneet Yadav", "email": "navneet@blanketrun.org", "phone": "+91 98765 00001", "availability": "AVAILABLE", "suspended": false, "max_active_deliveries": 3, "region_id": "AMETHI", "organization_id": "ORG_AMETHI_RELIEF" },
+    { "volunteer_id": "VOL_02", "name": "Aarav Singh", "email": "aarav@blanketrun.org", "phone": "+91 98765 00002", "availability": "AVAILABLE", "suspended": false, "max_active_deliveries": 2, "region_id": "AMETHI", "organization_id": "ORG_AMETHI_RELIEF" },
+    { "volunteer_id": "VOL_03", "name": "Meera Khan", "email": "meera@blanketrun.org", "phone": "+91 98765 00003", "availability": "UNAVAILABLE", "suspended": false, "max_active_deliveries": 2, "region_id": "AMETHI", "organization_id": "ORG_AMETHI_RELIEF" }
+  ],
+  "audit_logs": [],
+  "issues": [
+    { "issue_id": "ISSUE_01", "type": "STOCK_RECONCILIATION", "severity": "MEDIUM", "status": "OPEN", "target_id": "CP_02", "title": "Verify last stock count at Jais Community Collection Point", "created_at": "2026-12-20T10:00:00.000Z", "region_id": "AMETHI", "organization_id": "ORG_AMETHI_RELIEF" }
+  ]
+}

@@ -1,0 +1,232 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Blanket Run - winter relief inventory and delivery coordination API
+
+Parameters:
+  FrontendOrigin:
+    Type: String
+    Default: '*'
+    Description: Set this to your Amplify URL after frontend deployment. '*' is only a convenient initial demo setting.
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Timeout: 15
+    MemorySize: 256
+    Architectures:
+      - arm64
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref BlanketRunTable
+
+Resources:
+  BlanketRunUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: blanket-run-users
+      UsernameAttributes:
+        - email
+      Schema:
+        - Name: region_id
+          AttributeDataType: String
+          Mutable: true
+          StringAttributeConstraints:
+            MinLength: '2'
+            MaxLength: '64'
+        - Name: organization_id
+          AttributeDataType: String
+          Mutable: true
+          StringAttributeConstraints:
+            MinLength: '2'
+            MaxLength: '128'
+        - Name: organization
+          AttributeDataType: String
+          Mutable: true
+          StringAttributeConstraints:
+            MinLength: '2'
+            MaxLength: '128'
+      AutoVerifiedAttributes:
+        - email
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          RequireUppercase: true
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+
+  BlanketRunUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: blanket-run-web
+      UserPoolId: !Ref BlanketRunUserPool
+      GenerateSecret: false
+      ReadAttributes:
+        - email
+        - name
+        - custom:region_id
+        - custom:organization_id
+        - custom:organization
+      WriteAttributes:
+        - email
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      RefreshTokenValidity: 7
+      TokenValidityUnits:
+        RefreshToken: days
+        AccessToken: hours
+        IdToken: hours
+      IdTokenValidity: 1
+      AccessTokenValidity: 1
+
+  BlanketRunNgoGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: NGO
+      Description: NGO shelter operators
+      UserPoolId: !Ref BlanketRunUserPool
+
+  BlanketRunDistributorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: DISTRIBUTOR
+      Description: Collection point inventory operators
+      UserPoolId: !Ref BlanketRunUserPool
+
+  BlanketRunVolunteerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: VOLUNTEER
+      Description: Volunteer delivery operators
+      UserPoolId: !Ref BlanketRunUserPool
+
+  BlanketRunCoordinatorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: COORDINATOR
+      Description: Relief programme coordinators
+      UserPoolId: !Ref BlanketRunUserPool
+
+  BlanketRunTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub 'blanket-run-${AWS::StackName}'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: ShelterIndex
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  BlanketRunApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref FrontendOrigin
+        AllowHeaders:
+          - authorization
+          - content-type
+          - x-amz-date
+          - x-amz-security-token
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - OPTIONS
+        MaxAge: 300
+      Auth:
+        DefaultAuthorizer: CognitoAuthorizer
+        Authorizers:
+          CognitoAuthorizer:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${BlanketRunUserPool}'
+              audience:
+                - !Ref BlanketRunUserPoolClient
+
+  BlanketRunFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/aws/
+      Handler: handler.handler
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:Query
+                - dynamodb:Scan
+                - dynamodb:TransactWriteItems
+              Resource:
+                - !GetAtt BlanketRunTable.Arn
+                - !Sub '${BlanketRunTable.Arn}/index/*'
+      Events:
+        PublicHealth:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref BlanketRunApi
+            Path: /health
+            Method: GET
+            Auth:
+              Authorizer: NONE
+        ProxyRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref BlanketRunApi
+            Path: /{proxy+}
+            Method: ANY
+        RootRoute:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref BlanketRunApi
+            Path: /
+            Method: ANY
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway HTTP API base URL
+    Value: !Sub 'https://${BlanketRunApi}.execute-api.${AWS::Region}.amazonaws.com'
+  UserPoolId:
+    Description: Cognito User Pool ID
+    Value: !Ref BlanketRunUserPool
+  UserPoolClientId:
+    Description: Cognito User Pool App Client ID
+    Value: !Ref BlanketRunUserPoolClient
+  DynamoDBTableName:
+    Description: DynamoDB table name
+    Value: !Ref BlanketRunTable
